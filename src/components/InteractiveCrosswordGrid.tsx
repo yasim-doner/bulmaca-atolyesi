@@ -10,7 +10,7 @@ import type {
   SlotInfo,
   WordScoreEntry,
 } from '../types/crossword';
-import { toTurkishUpper } from '../utils/turkish';
+import { sanitizeTurkishWord, toTurkishUpper } from '../utils/turkish';
 import {
   clearClueFitCache,
   fitClueText,
@@ -38,11 +38,14 @@ interface InteractiveCrosswordGridProps {
   showAnswers?: boolean;
   interactive?: boolean;
   maxGridPx?: number;
+  zoomScale?: number;
   onCellClick: (r: number, c: number) => void;
   onToggleClueCell: (r: number, c: number) => void;
   onSelectSlot: (slot: SlotInfo) => void;
   onUpdateClue: (slotId: string, text: string) => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
+  onCharInput?: (chars: string) => void;
+  onBackspace?: () => void;
   onSelectImage: (id: string | null) => void;
   onUpdateImageRect: (
     id: string,
@@ -208,17 +211,21 @@ export function InteractiveCrosswordGrid({
   showAnswers = true,
   interactive = true,
   maxGridPx = 680,
+  zoomScale = 1,
   onCellClick,
   onToggleClueCell,
   onSelectSlot,
   onUpdateClue,
   onKeyDown,
+  onCharInput,
+  onBackspace,
   onSelectImage,
   onUpdateImageRect,
   onGetContextCandidates,
   onFillSlot,
 }: InteractiveCrosswordGridProps) {
   const gridRef = useRef<HTMLDivElement | null>(null);
+  const mobileInputRef = useRef<HTMLInputElement | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
   const [editingClueSlotId, setEditingClueSlotId] = useState<string | null>(null);
   const [, setFontsVersion] = useState(0);
@@ -242,10 +249,31 @@ export function InteractiveCrosswordGrid({
     };
   }, []);
 
-  const cellSize = Math.max(
-    interactive ? 46 : 36,
-    Math.min(interactive ? 68 : 62, Math.floor(maxGridPx / Math.max(rows, cols)))
+  const minCell = interactive
+    ? maxGridPx < 440
+      ? Math.max(rows, cols) <= 10
+        ? 32
+        : 36
+      : 46
+    : 36;
+  const maxCell = interactive ? 68 : 62;
+  const baseCellSize = Math.max(
+    minCell,
+    Math.min(maxCell, Math.floor(maxGridPx / Math.max(rows, cols)))
   );
+  const cellSize = Math.max(28, Math.min(72, Math.round(baseCellSize * zoomScale)));
+
+  const focusInputForTyping = () => {
+    const isTouchOrNarrow =
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(pointer: coarse)').matches ||
+        window.innerWidth <= 900);
+    if (isTouchOrNarrow && mobileInputRef.current) {
+      mobileInputRef.current.focus({ preventScroll: true });
+    } else {
+      gridRef.current?.focus({ preventScroll: true });
+    }
+  };
 
   useEffect(() => {
     if (activeTool === 'clue') {
@@ -339,6 +367,46 @@ export function InteractiveCrosswordGrid({
 
   return (
     <div className="grid-stage-wrap">
+      {interactive && (
+        <input
+          ref={mobileInputRef}
+          className="sg-mobile-input"
+          type="text"
+          value=""
+          inputMode="text"
+          enterKeyHint="next"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          aria-label="Harf girişi"
+          onChange={(e) => {
+            const raw = e.target.value;
+            e.target.value = '';
+            const cleaned = sanitizeTurkishWord(toTurkishUpper(raw));
+            if (cleaned && onCharInput) {
+              onCharInput(cleaned);
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Backspace') {
+              e.preventDefault();
+              if (onBackspace) onBackspace();
+              else onKeyDown(e);
+              return;
+            }
+            const isPrintableChar =
+              e.key.length === 1 &&
+              !e.ctrlKey &&
+              !e.metaKey &&
+              !e.altKey &&
+              e.key !== ' ' &&
+              e.key !== '.';
+            if (isPrintableChar) return;
+            onKeyDown(e);
+          }}
+        />
+      )}
       <div
         ref={gridRef}
         className={`studio-grid ${activeTool === 'clue' ? 'is-clue-tool' : ''}`}
@@ -527,10 +595,11 @@ export function InteractiveCrosswordGrid({
                   setEditingClueSlotId(null);
                   if (activeTool === 'clue') {
                     onToggleClueCell(r, c);
+                    gridRef.current?.focus({ preventScroll: true });
                   } else {
                     onCellClick(r, c);
+                    focusInputForTyping();
                   }
-                  gridRef.current?.focus();
                 }}
                 onContextMenu={(e) => {
                   if (!interactive) return;
@@ -580,6 +649,7 @@ export function InteractiveCrosswordGrid({
               onPointerDown={(e) => {
                 if (!interactive || e.button !== 0) return;
                 e.stopPropagation();
+                e.currentTarget.setPointerCapture(e.pointerId);
                 onSelectImage(img.id);
                 setDrag({
                   kind: 'move',
@@ -616,6 +686,7 @@ export function InteractiveCrosswordGrid({
                   onPointerDown={(e) => {
                     e.stopPropagation();
                     e.preventDefault();
+                    e.currentTarget.setPointerCapture(e.pointerId);
                     onSelectImage(img.id);
                     setDrag({
                       kind: 'resize',
@@ -643,8 +714,8 @@ export function InteractiveCrosswordGrid({
         <div
           className="context-popover"
           style={{
-            left: Math.min(contextMenu.x, window.innerWidth - 280),
-            top: Math.min(contextMenu.y, window.innerHeight - 280),
+            left: Math.max(12, Math.min(contextMenu.x, window.innerWidth - 260)),
+            top: Math.max(12, Math.min(contextMenu.y, window.innerHeight - 260)),
           }}
           onMouseDown={(e) => e.stopPropagation()}
         >

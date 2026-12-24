@@ -83,6 +83,7 @@ export function App() {
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [stageMaxPx, setStageMaxPx] = useState(640);
+  const [gridZoom, setGridZoom] = useState(1);
   const [undoStack, setUndoStack] = useState<HistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<HistorySnapshot[]>([]);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -118,7 +119,7 @@ export function App() {
       const el = stageRef.current;
       if (!el) return;
       if (window.innerWidth <= 900) {
-        setStageMaxPx(Math.max(320, el.clientWidth - 12));
+        setStageMaxPx(Math.max(280, el.clientWidth - 8));
       } else {
         const w = el.clientWidth - 28;
         const h = el.clientHeight > 220 ? el.clientHeight - 20 : 620;
@@ -604,6 +605,93 @@ export function App() {
     [diagnostics.forcedLetters, activeSlot, mutateIssue]
   );
 
+  const handleMobileCharInput = useCallback(
+    (rawChars: string) => {
+      if (!activeCell) return;
+      const chars = sanitizeTurkishWord(toTurkishUpper(rawChars));
+      if (!chars) return;
+
+      const positions: { r: number; c: number; ch: string }[] = [];
+      let curR = activeCell.r;
+      let curC = activeCell.c;
+      let lastPos = activeCell;
+
+      for (let i = 0; i < chars.length; i++) {
+        if (
+          activeIssue.cells[curR]?.[curC]?.kind !== 'letter' ||
+          imageCoverage[curR]?.[curC] !== null
+        ) {
+          break;
+        }
+        positions.push({ r: curR, c: curC, ch: chars[i] });
+        lastPos = { r: curR, c: curC };
+        const next = getNextCellInSlot(
+          curR,
+          curC,
+          activeDirection,
+          activeIssue.rows,
+          activeIssue.cols,
+          activeIssue.cells,
+          imageCoverage,
+          1,
+          false
+        );
+        if (!next) break;
+        curR = next.r;
+        curC = next.c;
+        lastPos = next;
+      }
+
+      if (positions.length === 0) return;
+      mutateIssue((issue) => {
+        const nextCells = cloneGrid(issue.cells);
+        for (const p of positions) {
+          nextCells[p.r][p.c].letter = p.ch;
+        }
+        return { ...issue, cells: nextCells };
+      }, true);
+      setActiveCell(lastPos);
+    },
+    [activeCell, activeDirection, activeIssue, imageCoverage, mutateIssue]
+  );
+
+  const handleMobileBackspace = useCallback(
+    (moveBackIfEmpty = true) => {
+      if (!activeCell) return;
+      const { r, c } = activeCell;
+      const cell = activeIssue.cells[r][c];
+      if (cell.kind !== 'letter') return;
+      if (cell.letter) {
+        mutateIssue((issue) => {
+          const nextCells = cloneGrid(issue.cells);
+          nextCells[r][c].letter = '';
+          return { ...issue, cells: nextCells };
+        }, true);
+      } else if (moveBackIfEmpty) {
+        const prev = getNextCellInSlot(
+          r,
+          c,
+          activeDirection,
+          activeIssue.rows,
+          activeIssue.cols,
+          activeIssue.cells,
+          imageCoverage,
+          -1,
+          false
+        );
+        if (prev) {
+          setActiveCell(prev);
+          mutateIssue((issue) => {
+            const nextCells = cloneGrid(issue.cells);
+            nextCells[prev.r][prev.c].letter = '';
+            return { ...issue, cells: nextCells };
+          }, true);
+        }
+      }
+    },
+    [activeCell, activeDirection, activeIssue, imageCoverage, mutateIssue]
+  );
+
   const handleGridKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
@@ -680,36 +768,7 @@ export function App() {
 
       if (e.key === 'Backspace' || e.key === 'Delete') {
         e.preventDefault();
-        const cell = activeIssue.cells[r][c];
-        if (cell.kind === 'letter') {
-          if (cell.letter) {
-            mutateIssue((issue) => {
-              const nextCells = cloneGrid(issue.cells);
-              nextCells[r][c].letter = '';
-              return { ...issue, cells: nextCells };
-            }, true);
-          } else if (e.key === 'Backspace') {
-            const prev = getNextCellInSlot(
-              r,
-              c,
-              activeDirection,
-              activeIssue.rows,
-              activeIssue.cols,
-              activeIssue.cells,
-              imageCoverage,
-              -1,
-              false
-            );
-            if (prev) {
-              setActiveCell(prev);
-              mutateIssue((issue) => {
-                const nextCells = cloneGrid(issue.cells);
-                nextCells[prev.r][prev.c].letter = '';
-                return { ...issue, cells: nextCells };
-              }, true);
-            }
-          }
-        }
+        handleMobileBackspace(e.key === 'Backspace');
         return;
       }
 
@@ -721,29 +780,12 @@ export function App() {
           imageCoverage[r][c] === null
         ) {
           e.preventDefault();
-          mutateIssue((issue) => {
-            const nextCells = cloneGrid(issue.cells);
-            nextCells[r][c].letter = ch;
-            return { ...issue, cells: nextCells };
-          }, true);
-          const next = getNextCellInSlot(
-            r,
-            c,
-            activeDirection,
-            activeIssue.rows,
-            activeIssue.cols,
-            activeIssue.cells,
-            imageCoverage,
-            1,
-            false
-          );
-          if (next) setActiveCell(next);
+          handleMobileCharInput(ch);
         }
       }
     },
     [
       activeCell,
-      activeDirection,
       activeIssue,
       activeSlot,
       imageCoverage,
@@ -752,8 +794,9 @@ export function App() {
       handleRedo,
       handleAutofill,
       handleAcceptForced,
+      handleMobileBackspace,
+      handleMobileCharInput,
       toggleClueCellAt,
-      mutateIssue,
     ]
   );
 
@@ -993,6 +1036,80 @@ export function App() {
               </div>
             </div>
 
+            <div className="mobile-tool-strip" role="toolbar" aria-label="Hızlı araçlar">
+              <div className="mobile-tool-group">
+                <button
+                  type="button"
+                  className={`mobile-tool-btn ${activeTool === 'letter' ? 'is-active' : ''}`}
+                  aria-pressed={activeTool === 'letter'}
+                  onClick={() => setActiveTool('letter')}
+                >
+                  Harf
+                </button>
+                <button
+                  type="button"
+                  className={`mobile-tool-btn ${activeTool === 'clue' ? 'is-active' : ''}`}
+                  aria-pressed={activeTool === 'clue'}
+                  onClick={() => setActiveTool('clue')}
+                >
+                  İpucu
+                </button>
+                <button
+                  type="button"
+                  className="mobile-tool-btn"
+                  onClick={() =>
+                    setActiveDirection((prev) =>
+                      prev === 'across' ? 'down' : 'across'
+                    )
+                  }
+                  aria-label="Yön değiştir"
+                >
+                  {activeDirection === 'across' ? 'Yatay' : 'Dikey'}
+                </button>
+                <button
+                  type="button"
+                  className="mobile-tool-btn"
+                  onClick={() => handleMobileBackspace(true)}
+                  disabled={!activeCell}
+                  aria-label="Sil"
+                >
+                  Sil
+                </button>
+              </div>
+              <div className="mobile-zoom-group" aria-label="Yakınlaştırma">
+                <button
+                  type="button"
+                  className="mobile-tool-btn mobile-zoom-btn"
+                  aria-label="Uzaklaştır"
+                  disabled={gridZoom <= 0.85}
+                  onClick={() =>
+                    setGridZoom((z) => Math.max(0.85, Math.round((z - 0.15) * 100) / 100))
+                  }
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  className="mobile-tool-btn mobile-zoom-readout"
+                  aria-label="Yakınlaştırmayı sıfırla"
+                  onClick={() => setGridZoom(1)}
+                >
+                  %{Math.round(gridZoom * 100)}
+                </button>
+                <button
+                  type="button"
+                  className="mobile-tool-btn mobile-zoom-btn"
+                  aria-label="Yakınlaştır"
+                  disabled={gridZoom >= 1.45}
+                  onClick={() =>
+                    setGridZoom((z) => Math.min(1.45, Math.round((z + 0.15) * 100) / 100))
+                  }
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
             <div ref={stageRef} className="workspace-stage">
               <InteractiveCrosswordGrid
                 rows={activeIssue.rows}
@@ -1012,11 +1129,14 @@ export function App() {
                 activeTool={activeTool}
                 selectedImageId={selectedImageId}
                 maxGridPx={stageMaxPx}
+                zoomScale={gridZoom}
                 onCellClick={handleCellClick}
                 onToggleClueCell={toggleClueCellAt}
                 onSelectSlot={handleSelectSlot}
                 onUpdateClue={handleUpdateClue}
                 onKeyDown={handleGridKeyDown}
+                onCharInput={handleMobileCharInput}
+                onBackspace={() => handleMobileBackspace(true)}
                 onSelectImage={setSelectedImageId}
                 onUpdateImageRect={(id, rect) => handleUpdateImage(id, rect)}
                 onGetContextCandidates={handleGetContextCandidates}

@@ -27,7 +27,7 @@ export function LeftToolsPanel({
 
   return (
     <aside className="left-rail" aria-label="Araçlar">
-      <section className="rail-section">
+      <section className="rail-section tool-section">
         <div className="section-label">Araç</div>
         <div className="tool-list" role="radiogroup" aria-label="Araç">
           <button

@@ -108,7 +108,7 @@ export function TopBar({
             aria-haspopup="menu"
             onClick={() => setIssuesOpen((prev) => !prev)}
           >
-            <span>{activeIssue.title || 'Çengel Bulmaca'}</span>
+            <span className="issue-switch-label">{activeIssue.title || 'Çengel Bulmaca'}</span>
             <IconChevronDown size={11} />
           </button>
 
@@ -218,7 +218,7 @@ export function TopBar({
         </button>
         <button
           type="button"
-          className="text-action"
+          className="text-action hide-mobile"
           onClick={onOpenShortcuts}
           title="Klavye kısayolları"
           aria-label="Kısayollar"
