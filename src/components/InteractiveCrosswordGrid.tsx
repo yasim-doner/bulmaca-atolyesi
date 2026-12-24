@@ -266,7 +266,10 @@ export function InteractiveCrosswordGrid({
     minCell,
     Math.min(maxCell, Math.floor(maxGridPx / Math.max(rows, cols)))
   );
-  const cellSize = Math.max(28, Math.min(72, Math.round(baseCellSize * zoomScale)));
+  const cellSize = Math.max(
+    24,
+    Math.min(interactive ? 110 : 72, Math.round(baseCellSize * zoomScale))
+  );
 
   const focusInputForTyping = () => {
     const isTouchOrNarrow =

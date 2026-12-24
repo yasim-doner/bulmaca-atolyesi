@@ -83,7 +83,19 @@ export function App() {
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [stageMaxPx, setStageMaxPx] = useState(640);
+  const MIN_ZOOM = 0.7;
+  const MAX_ZOOM = 1.6;
+  const ZOOM_STEP = 0.15;
   const [gridZoom, setGridZoom] = useState(1);
+  const handleZoomOut = useCallback(
+    () => setGridZoom((z) => Math.max(MIN_ZOOM, Math.round((z - ZOOM_STEP) * 100) / 100)),
+    []
+  );
+  const handleZoomReset = useCallback(() => setGridZoom(1), []);
+  const handleZoomIn = useCallback(
+    () => setGridZoom((z) => Math.min(MAX_ZOOM, Math.round((z + ZOOM_STEP) * 100) / 100)),
+    []
+  );
   const [undoStack, setUndoStack] = useState<HistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<HistorySnapshot[]>([]);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -1030,9 +1042,46 @@ export function App() {
                   {diagnostics.summary.fillPct}
                 </span>
               </div>
-              <div className="legend-inline">
-                <span className="legend-dot is-amber">≤10</span>
-                <span className="legend-dot is-crimson">0</span>
+              <div className="canvas-header-right">
+                <div
+                  className="canvas-zoom-controls hide-mobile"
+                  role="group"
+                  aria-label="Yakınlaştırma"
+                >
+                  <button
+                    type="button"
+                    className="canvas-zoom-btn"
+                    aria-label="Uzaklaştır"
+                    title="Uzaklaştır"
+                    disabled={gridZoom <= MIN_ZOOM}
+                    onClick={handleZoomOut}
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    className="canvas-zoom-readout"
+                    aria-label="Yakınlaştırmayı sıfırla"
+                    title="Sıfırla (%100)"
+                    onClick={handleZoomReset}
+                  >
+                    %{Math.round(gridZoom * 100)}
+                  </button>
+                  <button
+                    type="button"
+                    className="canvas-zoom-btn"
+                    aria-label="Yakınlaştır"
+                    title="Yakınlaştır"
+                    disabled={gridZoom >= MAX_ZOOM}
+                    onClick={handleZoomIn}
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="legend-inline">
+                  <span className="legend-dot is-amber">≤10</span>
+                  <span className="legend-dot is-crimson">0</span>
+                </div>
               </div>
             </div>
 
@@ -1081,10 +1130,8 @@ export function App() {
                   type="button"
                   className="mobile-tool-btn mobile-zoom-btn"
                   aria-label="Uzaklaştır"
-                  disabled={gridZoom <= 0.85}
-                  onClick={() =>
-                    setGridZoom((z) => Math.max(0.85, Math.round((z - 0.15) * 100) / 100))
-                  }
+                  disabled={gridZoom <= MIN_ZOOM}
+                  onClick={handleZoomOut}
                 >
                   −
                 </button>
@@ -1092,7 +1139,7 @@ export function App() {
                   type="button"
                   className="mobile-tool-btn mobile-zoom-readout"
                   aria-label="Yakınlaştırmayı sıfırla"
-                  onClick={() => setGridZoom(1)}
+                  onClick={handleZoomReset}
                 >
                   %{Math.round(gridZoom * 100)}
                 </button>
@@ -1100,10 +1147,8 @@ export function App() {
                   type="button"
                   className="mobile-tool-btn mobile-zoom-btn"
                   aria-label="Yakınlaştır"
-                  disabled={gridZoom >= 1.45}
-                  onClick={() =>
-                    setGridZoom((z) => Math.min(1.45, Math.round((z + 0.15) * 100) / 100))
-                  }
+                  disabled={gridZoom >= MAX_ZOOM}
+                  onClick={handleZoomIn}
                 >
                   +
                 </button>

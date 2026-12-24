@@ -699,6 +699,57 @@ textarea {
   font-weight: 600;
 }
 
+.canvas-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.canvas-zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 14px;
+  border-right: 1px solid var(--rule);
+}
+
+.canvas-zoom-btn,
+.canvas-zoom-readout {
+  border: 0;
+  border-bottom: 1px solid transparent;
+  padding: 2px 5px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.canvas-zoom-btn {
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.canvas-zoom-readout {
+  min-width: 38px;
+  text-align: center;
+  color: var(--ink);
+}
+
+.canvas-zoom-btn:hover:not(:disabled),
+.canvas-zoom-readout:hover:not(:disabled) {
+  color: var(--ink);
+  border-bottom-color: var(--rule-strong);
+}
+
+.canvas-zoom-btn:disabled,
+.canvas-zoom-readout:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .legend-inline {
   display: flex;
   align-items: center;
@@ -753,8 +804,8 @@ textarea {
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: safe center;
+  justify-content: safe center;
   padding: 14px 0;
   overflow: auto;
 }
