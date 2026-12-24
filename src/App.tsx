@@ -11,13 +11,7 @@ import {
   PRIMARY_WORD_CLUES,
   mergeWordLists,
 } from './data/turkishWordList';
-import {
-  deleteIssueFromDb,
-  fetchStudioFromDb,
-  saveIssueToDb,
-  setActiveIssueInDb,
-  updateWordScoreInDb,
-} from './utils/api';
+import { fetchWordsFromDb, updateWordScoreInDb } from './utils/api';
 import {
   autofillRegion,
   clampImagesToGrid,
@@ -47,8 +41,7 @@ import {
 } from './utils/exportFormats';
 import {
   createNewCengelIssue,
-  loadStudioState,
-  saveStudioState,
+  createStarterIssue,
 } from './utils/storage';
 import {
   formatRelativeTimeTr,
@@ -65,15 +58,14 @@ interface HistorySnapshot {
 }
 
 export function App() {
-  const initial = useMemo(() => loadStudioState(), []);
-  const [issues, setIssues] = useState<PuzzleIssue[]>(initial.issues);
-  const [activeIssueId, setActiveIssueId] = useState<string>(initial.activeIssueId);
+  const starterIssue = useMemo(() => createStarterIssue(1), []);
+  const [issues, setIssues] = useState<PuzzleIssue[]>([starterIssue]);
+  const [activeIssueId, setActiveIssueId] = useState<string>(starterIssue.id);
   const [scoreOverrides, setScoreOverrides] = useState<Record<string, number>>(
-    initial.scoreOverrides
+    {}
   );
   const [dbWords, setDbWords] = useState<WordScoreEntry[] | null>(null);
   const [dbConnected, setDbConnected] = useState(false);
-  const dbHydratedRef = useRef(false);
 
   const [view, setView] = useState<WorkspaceView>('desk');
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('fill');
@@ -101,30 +93,10 @@ export function App() {
   );
 
   useEffect(() => {
-    saveStudioState({
-      activeIssueId: activeIssue.id,
-      issues,
-      scoreOverrides,
-    });
-  }, [activeIssue.id, issues, scoreOverrides]);
-
-  useEffect(() => {
     let cancelled = false;
-    void fetchStudioFromDb().then((remote) => {
-      if (cancelled || !remote) return;
-      if (remote.issues.length > 0) {
-        setIssues(remote.issues);
-        const nextActive = remote.issues.some(
-          (i) => i.id === remote.activeIssueId
-        )
-          ? remote.activeIssueId
-          : remote.issues[0].id;
-        setActiveIssueId(nextActive);
-      }
-      if (remote.words.length > 0) {
-        setDbWords(remote.words);
-      }
-      dbHydratedRef.current = true;
+    void fetchWordsFromDb().then((words) => {
+      if (cancelled || !words || words.length === 0) return;
+      setDbWords(words);
       setDbConnected(true);
     });
     return () => {
@@ -133,17 +105,13 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!dbConnected || !dbHydratedRef.current) return;
-    const timer = window.setTimeout(() => {
-      void saveIssueToDb(activeIssue);
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [dbConnected, activeIssue]);
-
-  useEffect(() => {
-    if (!dbConnected || !dbHydratedRef.current) return;
-    void setActiveIssueInDb(activeIssue.id);
-  }, [dbConnected, activeIssue.id]);
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, []);
 
   useEffect(() => {
     const updateSize = () => {
@@ -958,7 +926,6 @@ export function App() {
             const rest = issues.filter((i) => i.id !== id);
             setIssues(rest);
             if (activeIssueId === id) setActiveIssueId(rest[0].id);
-            if (dbConnected) void deleteIssueFromDb(id);
           }}
           onOpenShortcuts={() => setShowShortcuts(true)}
           onExportJson={() => exportPuzzleJson(activeIssue)}

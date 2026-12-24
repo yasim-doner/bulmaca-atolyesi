@@ -64,6 +64,17 @@ export async function setActiveIssueInDb(
   }
 }
 
+export async function fetchWordsFromDb(): Promise<WordScoreEntry[] | null> {
+  try {
+    const res = await fetch('/api/words', { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = (await res.json()) as unknown;
+    return Array.isArray(data) ? (data as WordScoreEntry[]) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function updateWordScoreInDb(
   word: string,
   score: number
