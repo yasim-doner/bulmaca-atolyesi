@@ -108,7 +108,7 @@ export function TopBar({
             aria-haspopup="menu"
             onClick={() => setIssuesOpen((prev) => !prev)}
           >
-            <span>Sayı {activeIssue.issueNumber}</span>
+            <span>{activeIssue.title || 'Çengel Bulmaca'}</span>
             <IconChevronDown size={11} />
           </button>
 
@@ -130,9 +130,7 @@ export function TopBar({
                       setIssuesOpen(false);
                     }}
                   >
-                    <strong>
-                      Sayı {it.issueNumber} · {it.title}
-                    </strong>
+                    <strong>{it.title || 'Çengel Bulmaca'}</strong>
                     <span>
                       {it.cols}×{it.rows}
                     </span>

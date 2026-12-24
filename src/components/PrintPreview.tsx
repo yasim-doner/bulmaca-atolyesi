@@ -88,10 +88,8 @@ export function PrintPreview({
             <header className="sheet-header">
               <div className="sheet-title-row">
                 <h2>{issue.title || 'Çengel Bulmaca'}</h2>
-                <span>Sayı {issue.issueNumber}</span>
               </div>
               <div className="sheet-meta-row">
-                <span>{issue.author || 'Editör Masası'}</span>
                 <span>
                   {issue.cols} × {issue.rows} · {slots.length} madde
                 </span>
@@ -146,10 +144,8 @@ export function PrintPreview({
             <header className="sheet-header">
               <div className="sheet-title-row">
                 <h2>{issue.title || 'Çengel Bulmaca'} — Cevap Anahtarı</h2>
-                <span>Sayı {issue.issueNumber}</span>
               </div>
               <div className="sheet-meta-row">
-                <span>{issue.author || 'Editör Masası'}</span>
                 <span>
                   {issue.cols} × {issue.rows} · {slots.length} madde
                 </span>

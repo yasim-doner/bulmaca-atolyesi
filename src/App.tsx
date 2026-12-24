@@ -8,9 +8,7 @@ import { ShortcutsModal } from './components/ShortcutsModal';
 import { TopBar } from './components/TopBar';
 import {
   DEFAULT_TURKISH_WORDS,
-  PRIMARY_WORDS,
   PRIMARY_WORD_CLUES,
-  TDK_FALLBACK_WORDS,
   mergeWordLists,
 } from './data/turkishWordList';
 import {
@@ -200,16 +198,6 @@ export function App() {
   const primaryWordList = useMemo(
     () => wordList.filter((w) => w.source === 'primary'),
     [wordList]
-  );
-
-  const primaryWordCount = useMemo(
-    () => baseWordList.filter((w) => w.source === 'primary').length,
-    [baseWordList]
-  );
-
-  const tdkWordCount = useMemo(
-    () => baseWordList.filter((w) => w.source === 'tdk').length,
-    [baseWordList]
   );
 
   const {
@@ -1158,12 +1146,7 @@ export function App() {
       )}
 
       <footer className="statusbar no-print" role="status" aria-live="polite">
-        <span>
-          {statusMessage ??
-            (dbConnected
-              ? `PostgreSQL · Sözlük: ${primaryWordCount} · TDK yedek: ${tdkWordCount}`
-              : `kelimeler.txt: ${PRIMARY_WORDS.length} · TDK yedek: ${TDK_FALLBACK_WORDS.length}`)}
-        </span>
+        <span>{statusMessage ?? ''}</span>
         <span>{formatRelativeTimeTr(activeIssue.updatedAt)}</span>
       </footer>
 
