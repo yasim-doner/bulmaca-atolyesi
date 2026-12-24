@@ -249,13 +249,18 @@ export function InteractiveCrosswordGrid({
     };
   }, []);
 
-  const minCell = interactive
-    ? maxGridPx < 440
-      ? Math.max(rows, cols) <= 10
-        ? 32
-        : 36
-      : 46
-    : 36;
+  const minCell =
+    maxGridPx < 440
+      ? interactive
+        ? Math.max(rows, cols) <= 10
+          ? 32
+          : 36
+        : Math.max(rows, cols) <= 10
+        ? 30
+        : 34
+      : interactive
+      ? 46
+      : 36;
   const maxCell = interactive ? 68 : 62;
   const baseCellSize = Math.max(
     minCell,

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { computeCengelLayout, computeGridDiagnostics } from '../engine/gridAnalysis';
 import type { PrintSheetMode, PuzzleIssue, WordScoreEntry } from '../types/crossword';
 import { InteractiveCrosswordGrid } from './InteractiveCrosswordGrid';
@@ -18,6 +19,42 @@ export function PrintPreview({
   onSheetModeChange,
   onPrint,
 }: PrintPreviewProps) {
+  const sheetsRef = useRef<HTMLDivElement | null>(null);
+  const [previewMaxGridPx, setPreviewMaxGridPx] = useState(680);
+
+  useEffect(() => {
+    const updateWidth = () => {
+      if (window.matchMedia('print').matches) {
+        setPreviewMaxGridPx(680);
+        return;
+      }
+      const container = sheetsRef.current;
+      if (!container) return;
+      const sheetPad = window.innerWidth <= 900 ? 36 : 92;
+      const available = Math.max(260, container.clientWidth - sheetPad);
+      setPreviewMaxGridPx(Math.min(680, available));
+    };
+
+    const printMql = window.matchMedia('print');
+    const onBeforePrint = () => setPreviewMaxGridPx(680);
+    const onAfterPrint = () => updateWidth();
+
+    updateWidth();
+    const obs = new ResizeObserver(updateWidth);
+    if (sheetsRef.current) obs.observe(sheetsRef.current);
+    window.addEventListener('resize', updateWidth);
+    window.addEventListener('beforeprint', onBeforePrint);
+    window.addEventListener('afterprint', onAfterPrint);
+    printMql.addEventListener?.('change', updateWidth);
+    return () => {
+      obs.disconnect();
+      window.removeEventListener('resize', updateWidth);
+      window.removeEventListener('beforeprint', onBeforePrint);
+      window.removeEventListener('afterprint', onAfterPrint);
+      printMql.removeEventListener?.('change', updateWidth);
+    };
+  }, []);
+
   const {
     slots,
     cellToSlots,
@@ -82,7 +119,7 @@ export function PrintPreview({
         </button>
       </div>
 
-      <div className="print-sheets">
+      <div ref={sheetsRef} className="print-sheets">
         {showBlank && (
           <article className={`print-sheet ${showAnswer ? 'page-break' : ''}`}>
             <header className="sheet-header">
@@ -116,7 +153,7 @@ export function PrintPreview({
                 selectedImageId={null}
                 showAnswers={false}
                 interactive={false}
-                maxGridPx={680}
+                maxGridPx={previewMaxGridPx}
                 onCellClick={noop}
                 onToggleClueCell={noop}
                 onSelectSlot={noop}
@@ -172,7 +209,7 @@ export function PrintPreview({
                 selectedImageId={null}
                 showAnswers={true}
                 interactive={false}
-                maxGridPx={680}
+                maxGridPx={previewMaxGridPx}
                 onCellClick={noop}
                 onToggleClueCell={noop}
                 onSelectSlot={noop}
