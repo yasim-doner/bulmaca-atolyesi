@@ -1,0 +1,89 @@
+oktay sinanoğlu;Görseldeki Kimyager
+neptün;Güneşe en uzak gezegen
+eylemsizlik;Newton’un 1. Yasası
+milimetre;Bir uzunluk birimi
+pt;Platin’in sembolü
+dahiliye;İç hastalıkları
+leopar;Nesli tükenmekte olan bir hayvan
+miyop;Uzağı iyi göremeyen (göz)
+iris;Gözün renkli bölümü
+be;Berilyum’un simgesi
+manyetizma;Mıknatıs özelliklerinin bütünü
+yakıcı;Yanmayı sağlayan (madde)
+humma;Hastalıkla gelen şiddetli ateş
+vektör;Büyüklüğü ile yönü olan nicelik
+lale;Zambakgillerden bir süs bitkisi
+alaşım;Halita
+samanyolu;Galaksimiz
+sigma;Toplam sembolü
+glikoz;Üzüm şekeri
+tuğra;Padişah imzası
+ispanyol;Satrançta bir açılış
+scoville;Biberlerin acılık birimi
+erlenmayer;Bir Laboratuvar Ekipmanı
+fa;Bir Nota
+filolog;Dil Bilimci
+nem;Havada bulunan su buharı
+mezosfer;Atmosferin en soğuk katmanı
+kinematik;Hareketi inceleyen mekanik kolu
+nanoteknoloji;Maddenin atomik kontrolü
+bobin;İndüktör
+schrödinger;Görseldeki Fizikçi
+görelilik;Einstein’ın Özel … Teorisi
+au;Altının simgesi
+la;Bir nota
+volt;Elektrik Potansiyelin birimi
+füzyon;Hafif atomların birleşmesi
+andromeda;En büyük komşu galaksimiz
+fulleren;Karbonun yapay bir allotropu
+nöron;Sinir hücresi
+aort;Ana atardamar
+balıkesir;Marmara’da bir ilimiz
+lejant;Bir haritanın özünü anlatan yazı
+endokrin;İç salgı
+eşkenar;İç açıları 60 olan üçgen
+sığaç;Kondansatör
+ekoton;İki ekosistemin kesişim bölgesi
+klonlama;Genetik kopya üretme
+dokuz;Euler’in … nokta çemberi
+jaguar;Kedigillerden bir hayvan
+yanardöner;Nesli tükenmekte olan endemik bir bitkimiz
+adriyatik;Akdeniz’in kuzey kolu
+işlemci;Bilgisayarın beyni
+paramesyum;Terliksi hayvan
+hipokrat;Hekimlik andı (… yemini)
+pergel;Geometride kullanılan bir araç gereç
+poplin;Bir kumaş türü
+antropoloji;İnsan bilimi
+tafoni;Bir rüzgâr aşındırma şekli
+entalpi;Maddenin depoladığı toplam enerji
+kalem;Alim unutmuş, … unutmamış
+heisenberg;Görseldeki Fizikçi
+vsepr;Moleküllerin AXE’li gösterimi
+fe;Demirin simgesi
+argon;Bir Soy Gaz
+coulomb;SI’da Elektrik Yükü birimi
+katot;İndirgenmenin gerçekleştiği elektrot
+oşinografi;Deniz Bilimi
+aviyonik;Hava araçlarının elektronik sistemleri
+karbon fiber;Roket gövdesinde kullanılan bir madde
+kotanjant;Bir trigonometrik fonksiyon
+bernoulli;Akışkanlar dinamiğinin temel ilkesi
+jeotermal;Bir temiz enerji kaynağı
+diyez;Müzikte inceltme işareti
+ölçek;Haritalardaki küçültme oranı
+eğik düzlem;Bir basit makine
+binom;Matematikte … açılımı
+partenogenez;Bir eşeysiz üreme çeşidi
+heterotrof;Tüketici canlı
+veri tabanı;İşlenebilir durumdaki veri ortamı
+algoritma;Harezmi yolu
+sıfır;İmkânsız olayın gerçekleşme olasılığı
+elmas;Doğada bulunan en sert madde
+kalsiyum;Vücudumuzda en fazla bulunan mineral
+fötr;Bir şapka türü
+yassı;Bir kemik türü
+narenciye;Turunçgiller
+biyopsi;Vücuttan tanı amaçlı doku alma işlemi
+astronot;Uzay insanı
+bilenle;… bilmeyen bir olmaz

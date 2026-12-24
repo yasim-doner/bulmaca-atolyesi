@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.env
+.live-state.json
+.live-patch.json
+test-tamamlandi.json
+sonbahar_2026_kelimeler.txt
+.agent
+.agents
+.impeccable
+*.log
+.DS_Store

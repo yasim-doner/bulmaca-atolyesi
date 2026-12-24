@@ -1,0 +1,26 @@
+:root {
+  --paper: #ffffff;
+  --paper-rail: #f7f7f7;
+  --paper-cell: #ffffff;
+  --paper-clue: #f0f0f0;
+  --clue-divider: #888888;
+  --ink: #111111;
+  --ink-charcoal: #111111;
+  --ink-muted: #555555;
+  --ink-quiet: #666666;
+  --ink-forced: #888888;
+  --rule: #d4d4d4;
+  --rule-strong: #222222;
+  --rule-soft: #e5e5e5;
+  --accent: #111111;
+  --accent-wash: #ebebeb;
+  --amber: #777777;
+  --danger: #111111;
+
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
+
+  --topbar-h: 56px;
+  --statusbar-h: 34px;
+  --left-rail-w: 188px;
+  --right-rail-w: 312px;
+}
